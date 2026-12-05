@@ -1,47 +1,27 @@
 #!/usr/bin/env bash
-# Publica una version nueva de ClipCut en GitHub. Todas las ClipCut
-# instaladas la bajan solas al abrirse (src/actualizador.js).
+# Publica una version nueva de ClipCut. Todas las ClipCut instaladas la
+# bajan solas al abrirse (src/actualizador.js).
 #
 # Uso:  herramientas/publicar.sh "Que cambio en esta version"
 #
-# Antes: subir "version" en package.json (ej. 13.0.0 -> 13.1.0) y hacer
-# commit + push. El tag vX.Y.Z se crea sobre el commit actual de main.
+# Antes: subir "version" en package.json (ej. 13.0.0 -> 13.1.0), commit y
+# push a main. Este script crea el tag anotado vX.Y.Z y lo sube; el
+# workflow .github/workflows/publicar.yml construye app.asar, version.json
+# y crea la release "latest" en GitHub.
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-REPO="davrosito123-cmyk/clipapp"
-V="$(node -p "require('$RAIZ/package.json').version")"
+cd "$RAIZ"
+V="$(node -p "require('./package.json').version")"
 NOTAS="${1:-Mejoras y arreglos}"
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version invalida en package.json: $V"; exit 1; }
-
-if gh api "repos/$REPO/releases/tags/v$V" >/dev/null 2>&1; then
-  echo "Ya existe la release v$V. Sube la version en package.json primero."; exit 1
+[ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin commit. Commit + push primero."; exit 1; }
+git fetch -q origin main --depth=1 || true
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main 2>/dev/null || echo x)" ] || { echo "main local no esta subido a GitHub. Haz push primero."; exit 1; }
+if git ls-remote --tags origin "refs/tags/v$V" | grep -q .; then
+  echo "Ya existe v$V en GitHub. Sube la version en package.json primero."; exit 1
 fi
-
-mkdir -p "$RAIZ/dist"
-"$RAIZ/herramientas/construir_asar.sh" "$RAIZ/dist/app.asar"
-SHA="$(sha256sum "$RAIZ/dist/app.asar" | cut -d' ' -f1)"
-TAM="$(stat -c %s "$RAIZ/dist/app.asar")"
-node -e '
-const [v, sha, tam, notas, salida] = process.argv.slice(1);
-require("fs").writeFileSync(salida, JSON.stringify({ version: v, sha256: sha, size: Number(tam), notas }, null, 2));
-' "$V" "$SHA" "$TAM" "$NOTAS" "$RAIZ/dist/version.json"
-
-ID="$(gh api --method POST "repos/$REPO/releases" \
-  -f tag_name="v$V" -f target_commitish=main -f name="ClipCut v$V" \
-  -f body="$NOTAS" -F draft=true --jq .id)"
-echo "borrador creado: id $ID"
-
-subir() {
-  local archivo="$1" nombre="$2"
-  gh api --method POST -H "Content-Type: application/octet-stream" \
-    "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$nombre" \
-    --input "$archivo" --jq '.name + " " + (.size|tostring)'
-}
-subir "$RAIZ/dist/app.asar" app.asar
-subir "$RAIZ/dist/version.json" version.json
-# recien ahora se hace publica y "latest": las ClipCut la ven con todo completo
-gh api --method PATCH "repos/$REPO/releases/$ID" -F draft=false -f make_latest=true --jq '.html_url'
-
-echo "Publicada v$V  sha256=$SHA  bytes=$TAM"
-echo "Comprobacion:"
-curl -sL "https://github.com/$REPO/releases/latest/download/version.json"; echo
+git -c user.name="Diego Miranda" -c user.email="davrosito123-cmyk@users.noreply.github.com" tag -a "v$V" -m "$NOTAS"
+git push origin "v$V"
+echo "Tag v$V subido. GitHub Actions publica la release en 1-2 minutos:"
+echo "  https://github.com/davrosito123-cmyk/clipapp/actions"
+echo "Comprobar despues:  curl -sL https://github.com/davrosito123-cmyk/clipapp/releases/latest/download/version.json"

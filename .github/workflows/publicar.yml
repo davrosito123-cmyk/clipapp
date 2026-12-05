@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Traer el mensaje del tag
+        run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME" || true
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -25,7 +29,8 @@ jobs:
           V=$(node -p "require('./package.json').version")
           SHA=$(sha256sum dist/app.asar | cut -d' ' -f1)
           TAM=$(stat -c %s dist/app.asar)
-          git log -1 --format=%B > dist/notas.txt
+          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > dist/notas.txt
+          [ -s dist/notas.txt ] || git log -1 --format=%B > dist/notas.txt
           node -e '
             const [v, sha, tam, notas, salida] = process.argv.slice(1);
             const n = require("fs").readFileSync(notas, "utf8").split("\nCo-Authored-By")[0].trim().slice(0, 900);
