@@ -140,8 +140,19 @@ function autoActualizarYtdlp() {
   } catch (e) {}
 }
 
-app.whenReady().then(crearVentana);
-app.whenReady().then(autoActualizarYtdlp);
+/* v13.0: actualizador automatico desde GitHub (src/actualizador.js).
+   Si ya hay una version nueva bajada y verificada, se aplica aqui mismo:
+   ClipCut se cierra y el ayudante la reabre actualizada en 2-3 segundos.
+   Si algo falla, se abre normal con la version de siempre. */
+const actualizador = require('./actualizador');
+app.whenReady().then(async () => {
+  let aplicando = false;
+  try { aplicando = await actualizador.aplicarPendienteAlArrancar(); } catch (e) { aplicando = false; }
+  if (aplicando) return;
+  crearVentana();
+  try { actualizador.iniciar(() => ventana); } catch (e) { console.log('[actualizador] no inicio:', e && e.message); }
+  autoActualizarYtdlp();
+});
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (!ventana) crearVentana(); });
 

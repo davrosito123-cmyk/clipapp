@@ -1,7 +1,7 @@
 {
   "name": "clipcut",
   "productName": "ClipCut",
-  "version": "11.5.0",
+  "version": "13.0.0",
   "description": "Recortador automático de escenas por reconocimiento facial",
   "author": "Diego Miranda",
   "main": "src/main.js",
