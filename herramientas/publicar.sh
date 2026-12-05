@@ -15,8 +15,8 @@ V="$(node -p "require('./package.json').version")"
 NOTAS="${1:-Mejoras y arreglos}"
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version invalida en package.json: $V"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin commit. Commit + push primero."; exit 1; }
-git fetch -q origin main --depth=1 || true
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main 2>/dev/null || echo x)" ] || { echo "main local no esta subido a GitHub. Haz push primero."; exit 1; }
+REMOTO="$(git ls-remote origin refs/heads/main | cut -f1)"
+[ "$(git rev-parse HEAD)" = "$REMOTO" ] || { echo "main local no esta subido a GitHub. Haz push primero."; exit 1; }
 if git ls-remote --tags origin "refs/tags/v$V" | grep -q .; then
   echo "Ya existe v$V en GitHub. Sube la version en package.json primero."; exit 1
 fi
