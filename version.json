@@ -1,0 +1,8 @@
+{
+  "version": "13.0.0",
+  "archivo": "app-13.0.0.asar",
+  "sha256": "dae06297f3ec6b02de09e729ed8233b2f7193df98b81b3f6ec0c6a8546a29171",
+  "size": 49989987,
+  "notas": "Primera version que se actualiza sola desde GitHub. Mismo recortador, descargador, editor e imagenes que v12.7.",
+  "commit": "113a5881a2fc9502103701ab161c00ccd8954944"
+}
