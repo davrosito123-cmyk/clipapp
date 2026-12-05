@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ClipCut</title>
+<style>
+  /* === v10.21: TEMA GAMER-DARK global para toda la app === */
+  :root {
+    --fondo:#06080c;         /* casi negro con tinte azul-verdoso */
+    --fondo2:#0a0f14;        /* fondo del gradiente */
+    --caja:#0d1218;          /* tarjetas */
+    --caja2:#111820;         /* tarjetas hover/activas */
+    --linea:#1a3340;         /* bordes teal apagado */
+    --linea2:#00ffaa33;      /* borde con glow suave verde */
+    --texto:#d8e4e8;         /* texto principal, blanco cálido */
+    --suave:#6a8080;         /* texto secundario, teal apagado */
+    --azul:#00ffaa;          /* ACENTO PRIMARIO: verde neón (ex-azul) */
+    --azul2:#00aaff;          /* acento alternativo: cyan */
+    --rosa:#ff00aa;           /* acento peligro/alerta: magenta */
+    --ok:#00ff88;             /* verde victoria */
+    --mal:#ff4477;            /* rojo coral */
+    --mono: 'Consolas','Monaco','Fira Code','JetBrains Mono',monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  /* v10.21: grid muy sutil de fondo + scanline estática en todo el body */
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      linear-gradient(rgba(0,255,170,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,170,0.025) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  h1 { font-family:var(--mono); letter-spacing:1px; text-transform:uppercase; }
+  h1 .mini { color:var(--azul); text-shadow:0 0 10px rgba(0,255,170,0.4); }
+  .marco { max-width:960px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:0.3px; }
+  /* mini del header movido arriba */
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .tarjeta {
+    background:
+      linear-gradient(180deg, rgba(0,255,170,0.02) 0%, transparent 60%),
+      var(--caja);
+    border:1px solid var(--linea);
+    border-radius:12px;
+    padding:18px 20px;
+    margin-bottom:16px;
+    position:relative;
+    box-shadow: 0 0 0 1px rgba(0,255,170,0.03) inset;
+  }
+  .tarjeta h2 { font-size:14px; margin:0 0 12px; display:flex; align-items:center; gap:10px; font-family:var(--mono); text-transform:uppercase; letter-spacing:2px; color:var(--texto); }
+  .num { background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 100%); color:#000; border-radius:4px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-family:var(--mono); font-weight:900; box-shadow:0 0 8px rgba(0,255,170,0.3); }
+  small, .ayuda { color:var(--suave); font-size:13px; display:block; margin-top:4px; }
+  input[type=text], select { font:inherit; background:#02050a; color:var(--texto); border:1px solid var(--linea); border-radius:6px; padding:9px 11px; width:100%; font-family:var(--mono); }
+  input[type=text]:focus, select:focus { border-color:var(--azul); outline:none; box-shadow:0 0 0 2px rgba(0,255,170,0.15), 0 0 12px rgba(0,255,170,0.2); }
+  #nombre { font-size:17px; }
+  .bien { color:var(--ok); font-weight:600; }
+  #zona-carga { border:2px dashed var(--linea); border-radius:12px; padding:22px; text-align:center; color:var(--suave); cursor:pointer; }
+  #zona-carga.sobre { border-color:var(--azul); color:var(--texto); }
+  #zona-carga b { color:var(--texto); }
+  #lista { list-style:none; margin:12px 0 0; padding:0; }
+  #lista li { display:flex; gap:10px; align-items:center; padding:7px 4px; border-top:1px solid var(--linea); font-size:14px; flex-wrap:wrap; position:relative; overflow:hidden; }
+  #lista li .barra-item { position:absolute; left:0; bottom:0; height:3px; width:0; background:#e8c74a; transition:width .25s linear, background-color .25s; pointer-events:none; border-radius:0 2px 2px 0; }
+  #lista li.listo .barra-item { background:var(--ok); width:100% !important; height:4px; }
+  #lista li .check { color:var(--ok); font-weight:800; font-size:16px; display:none; }
+  #lista li.listo .check { display:inline; }
+  #lista .nom { flex:1; min-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #lista .dur { color:var(--suave); font-size:12px; white-space:nowrap; min-width:48px; text-align:right; font-variant-numeric:tabular-nums; }
+  #lista .pct-wrap { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  #lista .pct-wrap input { background:#0b0e13; color:var(--texto); border:1px solid var(--linea); border-radius:6px; padding:3px 5px; width:52px; font:inherit; font-size:13px; text-align:right; }
+  #lista .pct-wrap input:focus { border-color:var(--azul); outline:0; }
+  #lista .pct-wrap small { color:var(--suave); font-size:12px; }
+  #lista .pct-wrap .usados { color:var(--azul); font-weight:600; }
+  #lista .est { color:var(--suave); font-size:13px; white-space:nowrap; }
+  #lista button.quitar { border:0; background:none; color:var(--suave); font-size:17px; cursor:pointer; padding:0 6px; }
+  #lista button.quitar:hover { color:var(--mal); }
+  .opciones { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px 20px; }
+  .opciones label { font-size:13px; display:flex; gap:8px; align-items:center; }
+  .opciones .check { display:flex; gap:8px; align-items:center; cursor:pointer; }
+  .opciones .check input { accent-color:var(--azul); }
+  .carpeta { display:flex; gap:8px; align-items:center; }
+  .carpeta input { flex:1; }
+  button.principal {
+    font:inherit; font-family:var(--mono); font-weight:900; font-size:14px;
+    background:linear-gradient(135deg,var(--azul) 0%,#00d890 50%,var(--azul2) 100%);
+    color:#000; border:1px solid var(--azul); border-radius:6px;
+    padding:12px 22px; cursor:pointer; letter-spacing:2px; text-transform:uppercase;
+    box-shadow:0 0 0 1px rgba(0,255,170,0.3) inset, 0 0 12px rgba(0,255,170,0.3);
+    transition:all .15s ease;
+  }
+  button.principal:not(:disabled):hover { filter:brightness(1.15); box-shadow:0 0 0 1px rgba(0,255,170,0.5) inset, 0 0 20px rgba(0,255,170,0.5); transform:translateY(-1px); }
+  button.principal:disabled { opacity:.35; cursor:not-allowed; background:linear-gradient(135deg,#1a2a2a 0%,#152020 100%); color:#4a7a7a; border-color:#2a4040; box-shadow:none; }
+  button.secundario {
+    font:inherit; font-family:var(--mono); background:transparent; color:var(--texto);
+    border:1px solid var(--linea); border-radius:6px; padding:11px 18px; cursor:pointer;
+    letter-spacing:1px; text-transform:uppercase; font-weight:700; transition:all .15s ease;
+  }
+  button.secundario:hover { border-color:var(--azul); color:var(--azul); box-shadow:0 0 12px rgba(0,255,170,0.15); }
+  #progreso { margin-top:16px; }
+  progress { width:100%; height:10px; accent-color:var(--azul); }
+  #estado-a { font-weight:600; margin-top:8px; }
+  #estado-b, #crono, #eta { color:var(--suave); font-size:13px; }
+  #eta b { color:var(--texto); font-variant-numeric:tabular-nums; }
+  #zona-resultado h2 { color:var(--ok); }
+  #abrir-carpeta { color:var(--azul); font-weight:700; cursor:pointer; text-decoration:underline; }
+  footer { text-align:center; color:var(--suave); font-size:12px; margin-top:30px; }
+  [hidden] { display:none !important; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#2b1f4a; color:var(--azul); font-size:11px; font-weight:600; margin-left:8px; vertical-align:middle; }
+  body { background:linear-gradient(180deg,var(--fondo) 0%,var(--fondo2) 100%); }
+  #capa, .wrap, main { position:relative; z-index:1; }
+  /* v10.21: pill del header más gamer */
+  .pill { background:#00ffaa22 !important; color:var(--azul) !important; border:1px solid var(--linea2) !important; font-family:var(--mono) !important; text-transform:uppercase; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<!-- filtros de nitidez para fuentes de baja resolución (480/720 → 1080).
+     "fuerte" = unsharp mask gaussiano moderado (720p y similares).
+     "max"    = unsharp mask más agresivo + micro-contraste (480p o menos). -->
+<svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true">
+  <filter id="clip-sharpen">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="blur"/>
+    <feComposite in="SourceGraphic" in2="blur" operator="arithmetic"
+      k1="0" k2="1.8" k3="-0.8" k4="0" result="sharp"/>
+  </filter>
+  <filter id="clip-sharpen-max">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="blurm"/>
+    <feComposite in="SourceGraphic" in2="blurm" operator="arithmetic"
+      k1="0" k2="2.2" k3="-1.2" k4="0" result="sharpm"/>
+    <!-- segunda pasada ligera con blur más estrecho para no dejar halos -->
+    <feGaussianBlur in="sharpm" stdDeviation="0.4"/>
+  </filter>
+</svg>
+<div class="marco">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px">
+    <h1 style="margin:0">Clip<span class="mini">Cut</span> <span style="font-size:0.6em; color:var(--suave); font-weight:400; letter-spacing:0; vertical-align:middle">v12.7</span><span class="pill" id="pill-nvenc">GPU: comprobando…</span></h1>
+    <div style="display:flex; gap:8px; align-items:center; white-space:nowrap">
+      <!-- v5.1: borrar cache total (vídeos de URL + Cache/GPUCache de Chromium) -->
+      <button class="secundario" id="btn-borrar-cache" type="button" title="Libera espacio: borra los vídeos descargados por URL y la caché interna. No toca tus carpetas _material.">🧹 Borrar caché <span id="cc-cache-tam" style="color:var(--suave); font-weight:400"></span></button>
+      <button class="principal" id="btn-refrescar" type="button" title="Empezar de cero con otro personaje (como si cerraras y abrieras el app)">↻ Refrescar</button>
+    </div>
+  </div>
+  <p class="sub">Deja solo las escenas donde aparece el personaje. Rápido, 1080p, sin logos ni rótulos.</p>
+
+  <div class="tarjeta">
+    <h2><span class="num">1</span> ¿Quién es el personaje?</h2>
+    <input type="text" id="nombre" placeholder="Ej.: Lucha Villa" maxlength="80" autocomplete="off">
+    <!-- v10.21: pista opcional. Filtra los resultados de Wikidata para elegir el candidato correcto
+         cuando hay varias personas con el mismo nombre. Si está vacía, no cambia nada. -->
+    <input type="text" id="pista-busqueda" placeholder="Pista opcional (actor, política, cantante, boxeador...)" maxlength="80" autocomplete="off" style="margin-top:6px; font-size:0.92em; color:var(--suave)">
+    <!-- v10.25: pista opcional de SEXO. Solo le dice al identificador "ojo, es hombre"
+         o "ojo, es mujer" para que no se confunda con un co-protagonista del otro
+         sexo (p.ej. el actor con la protagonista). En "Automático" no cambia nada. -->
+    <div id="cc-sexo-pista-caja" style="margin-top:8px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:0.9em;">
+      <span style="color:var(--suave)">Sexo del personaje (opcional):</span>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="cc-sexo-pista" value="" checked> Automático</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="cc-sexo-pista" value="male"> Hombre</label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="cc-sexo-pista" value="female"> Mujer</label>
+    </div>
+    <script>
+      /* v10.25: guarda la pista de sexo en window.CC_sexoPista. El recortador
+         (app.js) la lee al decidir quién es el personaje. '' = Automático = null. */
+      (function () {
+        window.CC_sexoPista = null;
+        function aplicar() {
+          var sel = document.querySelector('input[name="cc-sexo-pista"]:checked');
+          window.CC_sexoPista = (sel && sel.value) ? sel.value : null;
+        }
+        var radios = document.querySelectorAll('input[name="cc-sexo-pista"]');
+        for (var i = 0; i < radios.length; i++) radios[i].addEventListener('change', aplicar);
+        aplicar();
+        /* al Refrescar, volvemos a Automático */
+        var r = document.getElementById('btn-refrescar');
+        if (r) r.addEventListener('click', function () {
+          var auto = document.querySelector('input[name="cc-sexo-pista"][value=""]');
+          if (auto) { auto.checked = true; }
+          window.CC_sexoPista = null;
+        });
+      })();
+    </script>
+    <div class="ayuda" id="ficha"></div>
+    <small>Con internet busca una foto de referencia. Sin internet, el personaje es la cara que más se repite. · La pista ayuda a diferenciar personas con el mismo nombre.</small>
+  </div>
+
+  <div class="tarjeta">
+    <h2><span class="num">2</span> Vídeos o enlaces</h2>
+    <div id="zona-carga" onclick="document.getElementById('entrada').click()">
+      <b>Suelta aquí tus vídeos</b> o haz clic para elegirlos<br>
+      <small>MP4, MOV, WEBM, MKV, AVI · hasta 50 archivos</small>
+    </div>
+    <input type="file" id="entrada" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi" multiple hidden>
+    <div style="margin-top:12px; display:flex; gap:8px">
+      <input type="text" id="url-input" placeholder="…pega un enlace de YouTube, Facebook, TikTok, Instagram (se descarga solo)" style="flex:1">
+      <button class="secundario" id="btn-pegar" title="Pegar la última URL copiada">Pegar</button>
+    </div>
+    <div class="ayuda" id="estado-url"></div>
+    <ul id="lista"></ul>
+    <div class="ayuda" id="resumen-carga"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2><span class="num">3</span> Salida</h2>
+    <div class="opciones">
+      <label>Formato
+        <select id="formato">
+          <option value="h">Horizontal 1920×1080</option>
+          <option value="v">Vertical 1080×1920 (Shorts)</option>
+          <option value="c">Cuadrado 1080×1080</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="chk-borrar-logos" checked> Borrar logos, rótulos y títulos</label>
+      <label class="check"><input type="checkbox" id="chk-mejorar" checked> Mejorar nitidez a 1080p</label>
+      <label class="check"><input type="checkbox" id="chk-videos-antiguos"> VIDEOS ANTIGUOS (480p o menos, borrosos)</label>
+    </div>
+    <!-- v12.7: una sola casilla. Diego escribe el nombre de la carpeta y AHI,
+         en Descargas, caen las imagenes Y el video recortado. No se auto-pone
+         el nombre del personaje. El nombre del archivo final se pone al final
+         (en el editor), como siempre. -->
+    <div style="margin-top:12px; display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap">
+      <label style="font-size:13px; color:var(--suave); flex:1; min-width:220px">Nombre de la carpeta (en Descargas caen imágenes y vídeo)
+        <input type="text" id="carpeta-nombre" placeholder="Ej.: VF1  ·  ANA GABRIEL  ·  lo que quieras" maxlength="60" autocomplete="off" style="width:100%; margin-top:4px">
+      </label>
+      <button class="secundario" id="btn-abrir-carpeta" title="Abrir la carpeta en el explorador">Abrir</button>
+    </div>
+    <!-- v12.7: la ruta la decide la casilla de arriba; estos quedan ocultos
+         solo para no romper el codigo que los referencia. -->
+    <input type="hidden" id="carpeta-salida">
+    <button id="btn-carpeta" hidden></button>
+    <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+      <button class="secundario" id="btn-ver-descargas" title="Abrir en el explorador la carpeta de vídeos descargados por URL">Ver carpeta de descargas</button>
+      <button class="secundario" id="btn-vaciar-url" title="Borra los vídeos descargados por URL (no toca tus originales ni los montajes)">Vaciar descargas de URL</button>
+      <span class="ayuda" id="info-descargas" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <button class="principal" id="btn-empezar" disabled>Analizar y montar</button>
+    <button class="secundario" id="btn-parar" hidden>Parar</button>
+    <div id="progreso" hidden>
+      <progress id="barra" max="100" value="0"></progress>
+      <div id="estado-a"></div>
+      <div id="estado-b"></div>
+      <div id="crono"></div>
+      <div id="eta"></div>
+    </div>
+  </div>
+
+  <div class="tarjeta" id="zona-resultado" hidden>
+    <h2 id="res-titulo">Listo</h2>
+    <div id="res-texto"></div>
+    <div style="margin-top:10px"><a id="abrir-carpeta">Ver en la carpeta</a></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Imágenes del personaje</h2>
+    <div style="margin-bottom:10px">
+      <label style="font-size:13px;color:var(--suave);display:block">Cantidad del personaje principal
+        <input type="number" id="img-cantidad" min="5" max="200" step="5" value="30" style="width:100px;margin-left:8px">
+      </label>
+    </div>
+    <div id="img-acomp-wrap" style="margin-bottom:10px"></div>
+    <button class="secundario" id="btn-img-add-acomp" type="button" style="margin-bottom:12px;font-size:13px;padding:6px 12px">+ Añadir otro personaje acompañante</button>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+      <button class="principal" id="btn-img-buscar" type="button">Descargar imágenes</button>
+      <button class="principal" id="btn-img-abrir" type="button" hidden>Abrir carpeta</button>
+    </div>
+    <div class="ayuda" id="img-estado" style="margin-top:10px"></div>
+    <div id="img-barra-wrap" style="height:6px; background:#1d1530; border-radius:3px; overflow:hidden; margin-top:8px; display:none">
+      <div id="img-barra-fill" style="width:0%; height:100%; background:#e8c74a; transition:width .25s linear, background-color .3s"></div>
+    </div>
+    <div id="img-log" style="margin-top:8px; max-height:120px; overflow-y:auto; font-size:12px; color:var(--suave); font-family:monospace; white-space:pre; display:none; background:#0b0e13; padding:8px; border-radius:6px"></div>
+    <!-- v10.21: recuadro VISIBLE del resumen por fuente, no se pierde en el log -->
+    <div id="img-resumen-fuentes" style="display:none; margin-top:12px; background:#1a1030; border:1px solid #3b2a60; border-radius:8px; padding:12px; font-size:13px"></div>
+  </div>
+
+  <!-- v4.8: PASO FINAL — editor de clips integrado | v10.21: skin NEON pulsante -->
+  <style>
+    /* === v10.21: PASO FINAL se destaca aún con el tema global gamer === */
+    #tarjeta-paso-final {
+      background:
+        linear-gradient(140deg, rgba(0,255,170,0.08) 0%, rgba(0,0,0,0) 50%, rgba(255,0,170,0.08) 100%),
+        linear-gradient(180deg, #050a0a 0%, #0a0f14 100%);
+      border: 1px solid #00ffaa33;
+      box-shadow:
+        0 0 0 1px rgba(0, 255, 170, 0.12) inset,
+        0 0 24px rgba(0, 255, 170, 0.08),
+        0 0 48px rgba(255, 0, 170, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    /* línea de escaneo sutil estilo HUD */
+    #tarjeta-paso-final::before {
+      content: '';
+      position: absolute; left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #00ffaa 50%, transparent 100%);
+      opacity: .6;
+      animation: cc-scan 3s linear infinite;
+    }
+    /* grid muy sutil de fondo */
+    #tarjeta-paso-final::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,170,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,170,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #tarjeta-paso-final > * { position: relative; z-index: 1; }
+    #tarjeta-paso-final h2 {
+      color: #00ffaa;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      text-shadow: 0 0 8px rgba(0, 255, 170, 0.5);
+    }
+    #tarjeta-paso-final h2 .num {
+      background: linear-gradient(135deg, #00ffaa 0%, #00aaff 100%);
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 255, 170, 0.6);
+      font-weight: 900;
+    }
+    #tarjeta-paso-final .sub {
+      color: #7aa8a8;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 13px;
+    }
+    #tarjeta-paso-final code {
+      background: #000;
+      color: #00ffaa;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid #00ffaa33;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+    /* botón principal gamer */
+    #btn-paso-final {
+      background: linear-gradient(135deg, #00ffaa 0%, #00d890 50%, #00aaff 100%);
+      color: #000;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-weight: 900;
+      letter-spacing: 3px;
+      border: 1px solid #00ffaa;
+      box-shadow:
+        0 0 0 1px rgba(0, 255, 170, 0.3) inset,
+        0 0 16px rgba(0, 255, 170, 0.5),
+        0 0 32px rgba(0, 255, 170, 0.25);
+      transition: all .15s ease;
+      position: relative;
+    }
+    #btn-paso-final:not(:disabled) {
+      animation: cc-pulse 2s ease-in-out infinite;
+    }
+    #btn-paso-final:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px rgba(0, 255, 170, 0.5) inset,
+        0 0 24px rgba(0, 255, 170, 0.8),
+        0 0 48px rgba(0, 255, 170, 0.4);
+      filter: brightness(1.1);
+    }
+    #btn-paso-final:not(:disabled):active { transform: translateY(0); filter: brightness(.95); }
+    #btn-paso-final:disabled {
+      background: linear-gradient(135deg, #1a2a2a 0%, #152020 100%);
+      color: #4a7a7a;
+      border-color: #2a4040;
+      box-shadow: none;
+      animation: none;
+    }
+    /* botón secundario gamer */
+    #btn-reutilizar-ext {
+      background: transparent;
+      color: #ff00aa;
+      border: 1px solid #ff00aa66;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(255, 0, 170, 0.2) inset;
+      transition: all .15s ease;
+    }
+    #btn-reutilizar-ext:hover {
+      background: rgba(255, 0, 170, 0.1);
+      border-color: #ff00aa;
+      box-shadow:
+        0 0 12px rgba(255, 0, 170, 0.4) inset,
+        0 0 16px rgba(255, 0, 170, 0.3);
+      color: #fff;
+    }
+    #paso-final-estado {
+      color: #7aa8a8;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    /* etiqueta NEW parpadeante */
+    .cc-badge-new {
+      display: inline-block;
+      background: #ff00aa;
+      color: #000;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: 2px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-left: 10px;
+      box-shadow: 0 0 12px rgba(255, 0, 170, 0.7);
+      animation: cc-blink 1.4s ease-in-out infinite;
+      vertical-align: middle;
+    }
+    @keyframes cc-pulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(0, 255, 170, 0.3) inset, 0 0 16px rgba(0, 255, 170, 0.5), 0 0 32px rgba(0, 255, 170, 0.25); }
+      50%      { box-shadow: 0 0 0 1px rgba(0, 255, 170, 0.5) inset, 0 0 24px rgba(0, 255, 170, 0.8), 0 0 48px rgba(0, 255, 170, 0.4); }
+    }
+    @keyframes cc-scan {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes cc-blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: .55; }
+    }
+  </style>
+  <div class="tarjeta" id="tarjeta-paso-final">
+    <h2><span class="num">4</span> &gt;&gt; PASO FINAL — EDITOR DE CLIPS <span class="cc-badge-new">NEW</span></h2>
+    <p class="sub" style="margin:0 0 10px">// Une el vídeo recortado con las imágenes y saca los clips numerados listos para arrastrar a CapCut. Guardado automático en <code>Descargas\\(NOMBRE)_FINAL</code></p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+      <button class="principal" id="btn-paso-final" type="button" title="Abre el editor de clips abajo, ya puedes configurarlo mientras los otros pasos terminan">▶ PASO FINAL</button>
+      <span class="ayuda" id="paso-final-estado" style="margin:0"></span>
+    </div>
+    <!-- v10.21: barra de progreso del editor ESPEJADA fuera del iframe -->
+    <div id="cc-progreso-editor" hidden style="margin-top:12px; font-family:var(--mono);">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+        <span id="cc-progreso-editor-txt" style="color:#e8c74a; font-weight:900; letter-spacing:1px; text-transform:uppercase; font-size:12px;">MONTANDO CLIPS…</span>
+        <span id="cc-progreso-editor-pct" style="color:#e8c74a; font-weight:900; font-size:13px;">0%</span>
+      </div>
+      <div style="height:12px; background:#02050a; border:1px solid #1a3340; border-radius:6px; overflow:hidden;">
+        <div id="cc-progreso-editor-barra" style="height:100%; width:0%; background:#e8c74a; box-shadow:0 0 12px rgba(232,199,74,0.6); transition:width .3s linear, background-color .3s;"></div>
+      </div>
+      <div id="cc-progreso-editor-sub" style="color:#6a8080; font-size:11px; margin-top:4px; letter-spacing:.5px;"></div>
+    </div>
+    <!-- v10.34: el editor vive DENTRO de la misma tarjeta del PASO FINAL. Al
+         pulsar el botón se extiende hacia abajo como continuación de la misma
+         pieza, ya no es una ventana aparte. Misma lógica de siempre: se carga
+         al pulsar (arranque liviano) y el flujo automático no cambia. -->
+    <div id="cc-editor-inline-caja" hidden style="margin-top:16px; border-top:1px solid #00ffaa33; padding-top:14px;">
+      <div id="cc-editor-barra-inline" style="display:flex; align-items:center; gap:10px; margin-bottom:10px; font-family:var(--mono);">
+        <span id="cc-editor-titulo" style="color:#00ffaa; font-weight:700; letter-spacing:1px; text-transform:uppercase; font-size:11px; opacity:.85;">// EDITOR DE CLIPS</span>
+        <span id="cc-editor-info" style="color:#6a8080; font-size:11px; margin-left:auto;"></span>
+        <button id="cc-editor-recargar" type="button" style="background:transparent; color:#00ffaa99; border:0; padding:2px 6px; cursor:pointer; font-family:var(--mono); font-weight:700; letter-spacing:.5px; text-transform:uppercase; font-size:11px; text-decoration:underline;" title="Vuelve a leer la carpeta de material para detectar nuevos archivos (video del recortador o imágenes recién bajadas)">&#x21bb; recargar</button>
+        <button id="cc-editor-cerrar" type="button" style="background:transparent; color:#ff00aa99; border:0; padding:2px 6px; cursor:pointer; font-family:var(--mono); font-weight:700; letter-spacing:.5px; text-transform:uppercase; font-size:11px; text-decoration:underline;" title="Cierra el editor y vuelve al flujo principal">cerrar &times;</button>
+      </div>
+      <!-- v10.36: el iframe crece hasta el alto total de su contenido (lo ajusta
+           paso-final-hook.js) y NO tiene scroll propio. Así el editor se ve
+           entero inline y se usa el scroll normal de la página, sin cajas que
+           se deslizan aparte. -->
+      <iframe id="cc-editor-iframe" title="Editor de clips" scrolling="no" style="width:100%; height:600px; border:1px solid #0e2730; border-radius:8px; background:#06080c; display:block; overflow:hidden;"></iframe>
+    </div>
+  </div>
+
+  <footer id="version">ClipCut v12.7</footer>
+</div>
+
+<!-- v10.21: línea de escaneo animada en la barra del editor inline -->
+<style>
+  #cc-editor-cerrar:hover { color:#ff00aa; text-shadow:0 0 10px rgba(255,0,170,0.4); }
+  #cc-editor-recargar:hover { color:#00ffaa; text-shadow:0 0 10px rgba(0,255,170,0.4); }
+  #cc-editor-info b { color:#00ffaa; font-weight:900; }
+</style>
+
+<script src="vendor-mp4box.js"></script>
+<script src="vendor-mp4muxer.js"></script>
+<script src="vendor-faceapi.js"></script>
+<script src="vendor-human.js"></script>
+<script src="../../modelos/modelos_caras.js"></script>
+<script src="../../modelos/modelo_texto.js"></script>
+<script src="../../modelos/modelo_edad.js"></script>
+<script src="logica-escenas.js"></script>
+<script src="app.js"></script>
+<!-- v4.8: hook del paso final — observa el estado de v4.7 sin modificarlo -->
+<script src="paso-final-hook.js"></script>
+<!-- v10.21: detector ESTRICTO de rostro — compara cada foto bajada
+     contra la foto de Wikipedia del personaje para filtrar homónimos. -->
+<script src="detector-cara.js"></script>
+<!-- v7.0: detector de texto OCR real (ONNX, portado de la extensión v1.9.1 de Diego) -->
+<script src="lib/ort/ort.wasm.min.js"></script>
+<script src="detector-texto-ocr.js"></script>
+
+<!-- v10.21: parche de pista opcional TAMBIÉN en la búsqueda de Google.
+     Antes la pista solo filtraba Wikidata (para elegir el personaje correcto
+     cuando había homónimos). Ahora también se añade a la query de Google:
+     "Victor Manuel Mendoza" + pista "actor" → busca
+     "Victor Manuel Mendoza actor" en Google Images. Diego: muchas fotos de
+     otro Victor Manuel Mendoza se colaban porque el término es genérico. -->
+<script>
+(function () {
+  'use strict';
+  if (!window.ClipCut || !window.ClipCut.buscarImagenes) return;
+  if (window.__pistaProxyInstalado) return;
+  window.__pistaProxyInstalado = true;
+
+  function leerPistaGoogle() {
+    try {
+      var i = document.getElementById('pista-busqueda');
+      return i ? String(i.value || '').trim() : '';
+    } catch (e) { return ''; }
+  }
+
+  var buscarOriginal = window.ClipCut.buscarImagenes;
+  function buscarConPista(opts) {
+    opts = opts || {};
+    var pista = leerPistaGoogle();
+    if (pista && opts.query) {
+      var q = String(opts.query || '').trim();
+      var qLower = q.toLowerCase();
+      var pLower = pista.toLowerCase();
+      if (qLower.indexOf(pLower) === -1) {
+        opts = Object.assign({}, opts, { query: q + ' ' + pista });
+        try { console.log('[pista-google] query ampliada → "' + opts.query + '"'); } catch (e) {}
+      }
+    }
+    return buscarOriginal(opts);
+  }
+
+  try {
+    window.ClipCut = new Proxy(window.ClipCut, {
+      get: function (target, prop) {
+        if (prop === 'buscarImagenes') return buscarConPista;
+        return target[prop];
+      }
+    });
+    try { console.log('[pista-google] Proxy instalado — pista opcional ahora enriquece la query de Google'); } catch (e) {}
+  } catch (e) {
+    try { console.warn('[pista-google] no pude instalar Proxy:', e && e.message); } catch (_e) {}
+  }
+})();
+</script>
+
+<!-- v10.21: parche de pista opcional en búsqueda de nombre (filtra wbgetentities) -->
+<script>
+(function () {
+  'use strict';
+  var fetchOriginal = window.fetch;
+  if (typeof fetchOriginal !== 'function') return;
+
+  function leerPista() {
+    try {
+      var i = document.getElementById('pista-busqueda');
+      return i ? String(i.value || '').trim() : '';
+    } catch (e) { return ''; }
+  }
+  function normalizar(s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z0-9áéíóúñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function entidadCoincide(ent, pista) {
+    try {
+      var pistaN = normalizar(pista);
+      if (!pistaN) return false;
+      var textos = [];
+      var d = ent.descriptions || {};
+      if (d.es && d.es.value) textos.push(d.es.value);
+      if (d.en && d.en.value) textos.push(d.en.value);
+      var a = ent.aliases || {};
+      if (a.es) a.es.forEach(function (x) { if (x.value) textos.push(x.value); });
+      if (a.en) a.en.forEach(function (x) { if (x.value) textos.push(x.value); });
+      var l = ent.labels || {};
+      if (l.es && l.es.value) textos.push(l.es.value);
+      if (l.en && l.en.value) textos.push(l.en.value);
+      var parts = pistaN.split(' ').filter(function (p) { return p.length >= 3; });
+      if (!parts.length) parts = [pistaN];
+      for (var i = 0; i < textos.length; i++) {
+        var t = normalizar(textos[i]);
+        var todas = true;
+        for (var k = 0; k < parts.length; k++) {
+          if (t.indexOf(parts[k]) < 0) { todas = false; break; }
+        }
+        if (todas) return true;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  function esWbget(url) {
+    try {
+      var u = new URL(url);
+      return u.hostname.indexOf('wikidata.org') >= 0 &&
+             u.pathname.indexOf('/w/api.php') >= 0 &&
+             u.searchParams.get('action') === 'wbgetentities';
+    } catch (e) { return false; }
+  }
+
+  window.fetch = function (recurso, opciones) {
+    var pista = leerPista();
+    if (!pista) return fetchOriginal.apply(this, arguments);
+    var urlStr = typeof recurso === 'string' ? recurso : (recurso && recurso.url) ? recurso.url : null;
+    if (!urlStr || !esWbget(urlStr)) return fetchOriginal.apply(this, arguments);
+
+    return fetchOriginal.apply(this, arguments).then(function (r) {
+      var jsonOrig = r.json.bind(r);
+      var textOrig = r.text.bind(r);
+      r.json = async function () {
+        var datos = await jsonOrig();
+        try {
+          if (datos && datos.entities) {
+            var coinciden = {};
+            var hay = false;
+            Object.keys(datos.entities).forEach(function (id) {
+              if (entidadCoincide(datos.entities[id], pista)) {
+                coinciden[id] = datos.entities[id];
+                hay = true;
+              }
+            });
+            if (hay) datos.entities = coinciden;
+          }
+        } catch (e) {}
+        return datos;
+      };
+      r.text = async function () {
+        var txt = await textOrig();
+        try {
+          var o = JSON.parse(txt);
+          if (o && o.entities) {
+            var coinciden2 = {};
+            var hay2 = false;
+            Object.keys(o.entities).forEach(function (id) {
+              if (entidadCoincide(o.entities[id], pista)) {
+                coinciden2[id] = o.entities[id];
+                hay2 = true;
+              }
+            });
+            if (hay2) { o.entities = coinciden2; return JSON.stringify(o); }
+          }
+        } catch (e) {}
+        return txt;
+      };
+      return r;
+    });
+  };
+
+  /* al cambiar la pista, re-disparamos input del nombre para que la ficha se refresque */
+  function engancharPista() {
+    var pistaInput = document.getElementById('pista-busqueda');
+    var nombreInput = document.getElementById('nombre');
+    if (!pistaInput || !nombreInput) { setTimeout(engancharPista, 500); return; }
+    pistaInput.addEventListener('input', function () {
+      try { nombreInput.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', engancharPista);
+  else engancharPista();
+})();
+</script>
+
+<!-- v10.21: parche de memoria del recortador (streaming a disco via Proxy sobre Mp4Muxer) -->
+<script>
+(function () {
+  'use strict';
+  if (window.__parcheMemoriaInstalado) return;
+
+  function pintarBanner(texto, color) {
+    try {
+      var b = document.getElementById('cc-banner-diag');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'cc-banner-diag';
+        b.style.cssText = 'position:fixed;top:6px;right:10px;color:#fff;padding:4px 10px;font:600 11px system-ui,sans-serif;border-radius:4px;z-index:999999;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,0.4);max-width:420px';
+        (document.body || document.documentElement).appendChild(b);
+      }
+      b.textContent = texto;
+      b.style.background = color || '#2ea043';
+    } catch (e) {}
+  }
+
+  /* --- comprobaciones --- */
+  if (typeof Mp4Muxer === 'undefined' || !Mp4Muxer.ArrayBufferTarget || !Mp4Muxer.StreamTarget || !Mp4Muxer.Muxer) {
+    pintarBanner('v10.43 INACTIVO: Mp4Muxer no disponible', '#d73a49');
+    return;
+  }
+  if (!window.ClipCut || typeof window.ClipCut.recortadorAbrirStream !== 'function') {
+    pintarBanner('v10.43 INACTIVO: preload sin bridges del recortador', '#d73a49');
+    return;
+  }
+
+  /* --- referencias a las clases originales del muxer (son getters, pero LEER sí funciona) --- */
+  var StreamTarget;
+  var MuxerOriginal;
+  try {
+    StreamTarget = Mp4Muxer.StreamTarget;
+    MuxerOriginal = Mp4Muxer.Muxer;
+    if (!StreamTarget || !MuxerOriginal) throw new Error('getters devolvieron null');
+  } catch (e) {
+    pintarBanner('v10.43 INACTIVO: no se pudo leer Mp4Muxer: ' + e.message, '#d73a49');
+    return;
+  }
+
+  var MAGIC = new Uint8Array([0xC7, 0x1A, 0xCC, 0x75, 0x74, 0x53, 0x54, 0x52]);
+  var contadorMarkers = 0;
+
+  function hacerMarker(id) {
+    var m = new Uint8Array(12);
+    m.set(MAGIC, 0);
+    m[8] = (id >>> 24) & 255;
+    m[9] = (id >>> 16) & 255;
+    m[10] = (id >>> 8) & 255;
+    m[11] = id & 255;
+    return m;
+  }
+
+  /* --- Target que escribe cada chunk a disco por IPC ---
+     StreamTarget es una ES6 class — NO se puede invocar con .call(). Debemos
+     usar "class ... extends StreamTarget" + "super(options)" en el constructor.
+     Este fue el bug que mató los parches v7.7-v8.7. */
+  var TargetStream = class extends StreamTarget {
+    constructor() {
+      /* contexto compartido con onData — vive fuera de "this" porque "this" aún
+         no está disponible antes del super() */
+      var ctx = { markerId: ++contadorMarkers, err: null, bytes: 0, init: null };
+      ctx.init = window.ClipCut.recortadorAbrirStream(ctx.markerId)
+        .catch(function (e) { ctx.err = e; });
+
+      super({
+        chunked: true,
+        chunkSize: 1 * 1024 * 1024,  /* 1 MB — pico de memoria del muxer en RAM: ~2 MB */
+        onData: function (data, position) {
+          if (ctx.err) return;
+          /* copia defensiva: el muxer reutiliza su buffer interno */
+          var copia = new Uint8Array(data.byteLength);
+          copia.set(data);
+          ctx.bytes += copia.byteLength;
+          ctx.init.then(function () {
+            if (ctx.err) return;
+            return window.ClipCut.recortadorEscribirStream(ctx.markerId, copia, position);
+          }).catch(function (e) { ctx.err = e; });
+        }
+      });
+
+      this._markerId = ctx.markerId;
+      this._ctx = ctx;
+      /* buffer de 12 bytes con el marker — app.js lo usa como target.buffer */
+      this.buffer = hacerMarker(ctx.markerId).buffer;
+    }
+  };
+
+  /* --- Muxer que fuerza fastStart=false cuando el target es nuestro ---
+     Con fastStart='in-memory' (el default de app.js) el muxer acumula TODAS
+     las muestras del vídeo en RAM hasta el finalize. Con fastStart=false
+     las escribe en tiempo real al writer (y por tanto al disco). */
+  var MuxerPatched = class extends MuxerOriginal {
+    constructor(options) {
+      if (options && options.target instanceof TargetStream) {
+        super(Object.assign({}, options, { fastStart: false }));
+      } else {
+        super(options);
+      }
+    }
+  };
+
+  /* --- Proxy sobre Mp4Muxer: devuelve nuestras clases en vez de las originales ---
+     Mp4Muxer.ArrayBufferTarget y Mp4Muxer.Muxer son getters NO-configurable
+     (vienen del vendor minificado), así que no se pueden sobreescribir con "="
+     ni redefinir con Object.defineProperty. El Proxy intercepta la LECTURA
+     de propiedades y devuelve nuestras versiones. app.js hace
+     "new Mp4Muxer.ArrayBufferTarget()" → lee del Proxy → recibe TargetStream. */
+  try {
+    window.Mp4Muxer = new Proxy(Mp4Muxer, {
+      get: function (target, prop) {
+        if (prop === 'ArrayBufferTarget') return TargetStream;
+        if (prop === 'Muxer') return MuxerPatched;
+        return target[prop];
+      }
+    });
+  } catch (e) {
+    pintarBanner('v10.43 INACTIVO: Proxy falló: ' + e.message, '#d73a49');
+    return;
+  }
+
+  /* --- abortar streams activos al parar o cerrar --- */
+  function abortar() {
+    for (var id = 1; id <= contadorMarkers; id++) {
+      try { window.ClipCut.recortadorAbortarStream(id); } catch (e) {}
+    }
+  }
+  function vigilarParar() {
+    var btn = document.getElementById('btn-parar');
+    if (!btn) { setTimeout(vigilarParar, 500); return; }
+    btn.addEventListener('click', function () { setTimeout(abortar, 100); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilarParar);
+  else vigilarParar();
+  window.addEventListener('beforeunload', abortar);
+
+  window.__parcheMemoriaInstalado = true;
+  pintarBanner('ClipCut v12.7 - parche-memoria OK (streaming a disco)', '#2ea043');
+  try { console.log('[parche-memoria] v10.21 activo'); } catch (e) {}
+})();
+</script>
+
+<!-- v10.21: pintar el resumen por fuente en el recuadro visible -->
+<script>
+(function () {
+  'use strict';
+  if (!window.ClipCut || !window.ClipCut.onResumenFuentes) return;
+  window.ClipCut.onResumenFuentes(function (resumen) {
+    try {
+      var caja = document.getElementById('img-resumen-fuentes');
+      if (!caja) return;
+      var orden = ['Google'];
+      var html = '<div style="font-weight:600;color:#e8c74a;margin-bottom:8px;font-size:14px">📊 Resumen por fuente</div>';
+      html += '<table style="width:100%;border-collapse:collapse;font-family:monospace;font-size:12px">';
+      html += '<tr style="border-bottom:1px solid #3b2a60;color:#9b86d4"><th style="text-align:left;padding:4px 6px">Fuente</th><th style="text-align:right;padding:4px 6px">Candidatos</th><th style="text-align:right;padding:4px 6px">Guardadas</th></tr>';
+      for (var i = 0; i < orden.length; i++) {
+        var k = orden[i];
+        var crudo = (resumen.crudosPorFuente && resumen.crudosPorFuente[k]) || 0;
+        var guard = (resumen.porFuente && resumen.porFuente[k]) || 0;
+        var color = crudo === 0 ? '#d73a49' : (guard === 0 ? '#e8c74a' : '#2ea043');
+        html += '<tr style="color:' + color + '"><td style="padding:4px 6px">' + k + '</td><td style="text-align:right;padding:4px 6px">' + crudo + '</td><td style="text-align:right;padding:4px 6px">' + guard + '</td></tr>';
+      }
+      html += '<tr style="border-top:2px solid #3b2a60;font-weight:600;color:#fff"><td style="padding:6px">TOTAL</td><td style="text-align:right;padding:6px">—</td><td style="text-align:right;padding:6px">' + resumen.descargadas + ' / ' + resumen.pedidas + '</td></tr>';
+      html += '</table>';
+      caja.innerHTML = html;
+      caja.style.display = 'block';
+    } catch (e) {
+      try { console.error('[resumen-fuentes]', e); } catch (_) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>

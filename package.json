@@ -1,0 +1,51 @@
+{
+  "name": "clipcut",
+  "productName": "ClipCut",
+  "version": "11.5.0",
+  "description": "Recortador automático de escenas por reconocimiento facial",
+  "author": "Diego Miranda",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win --x64 --dir",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "fluent-ffmpeg": "^2.1.3"
+  },
+  "build": {
+    "appId": "com.diegomiranda.clipcut",
+    "productName": "ClipCut",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "modelos/**/*",
+      "modelos_persona/**/*",
+      "recursos/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/win",
+        "to": "bin"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "recursos/icono.ico"
+    },
+    "asar": true
+  }
+}
