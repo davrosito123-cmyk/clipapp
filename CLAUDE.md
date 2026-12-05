@@ -36,10 +36,11 @@ cambio ahí se prueba con los 3 escenarios de `herramientas/PRUEBAS.md`.
 ## Qué NO está en el repo
 
 Los binarios (ClipCut.exe/Electron, DLLs, `resources/bin`: yt-dlp, ffmpeg,
-ffprobe, deno) no cambian con los parches. Están solo en la release `instalador` →
-`ClipCut_completo.zip` (descarga completa para PCs nuevas), que Diego subió
-a mano una vez. El asar de ese zip puede ser viejo: al primer arranque se
-actualiza solo.
+ffprobe, deno) no cambian con los parches. Están solo en la release
+`instalador` → `ClipCut_completo.zip` (descarga completa para PCs nuevas,
+sha256 44025adb…). Se subió una vez desde el Chrome de Diego (rama temporal
+`instalador-partes` con el zip en 3 trozos; esta sesión no pudo borrarla).
+El asar de ese zip es v13.0.0: al primer arranque se actualiza solo.
 
 ## Reglas de Diego que siguen vigentes
 
