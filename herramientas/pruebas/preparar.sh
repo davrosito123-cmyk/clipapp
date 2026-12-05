@@ -9,8 +9,8 @@ for spec in "A 12.99.0 bien" "B 13.0.0 bien" "C 13.0.1 rota"; do
   D=$ET/build/$N; mkdir -p $D
   cp -r $REPO/src $REPO/modelos $REPO/modelos_persona $REPO/recursos $REPO/package.json $REPO/BLINDAJE.md $D/
   node -e "const f='$D/package.json';const p=require(f);p.version='$V';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
-  sed -i "s#'https://github.com/' + REPO + '/releases/latest/download/version.json'#'http://127.0.0.1:8765/latest/version.json'#; s#'https://github.com/' + REPO + '/releases/download/v' + v + '/app.asar'#'http://127.0.0.1:8765/v' + v + '/app.asar'#" $D/src/actualizador.js
-  grep -q "127.0.0.1:8765/latest" $D/src/actualizador.js && grep -q "127.0.0.1:8765/v' + v" $D/src/actualizador.js
+  sed -i "s#const BASE = 'https://raw.githubusercontent.com/' + REPO + '/actualizacion/';#const BASE = 'http://127.0.0.1:8765/';#" $D/src/actualizador.js
+  grep -q "const BASE = 'http://127.0.0.1:8765/'" $D/src/actualizador.js
   if [ "$T" = rota ]; then
     printf "/* version rota de prueba: nunca abre ventana */\nrequire('electron').app.whenReady().then(()=>{ console.log('ROTA arrancada'); });\n" > $D/src/main.js
   fi

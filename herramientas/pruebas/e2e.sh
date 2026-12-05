@@ -9,14 +9,14 @@ rm -rf $INST && cp -r $ET/node_modules/electron/dist $INST && mv $INST/electron 
 rm -f $INST/resources/default_app.asar
 cp $ET/build/A.asar $INST/resources/app.asar
 rm -rf $DATOS; mkdir -p $DATOS
-rm -rf $ET/srv && mkdir -p $ET/srv/latest
+rm -rf $ET/srv && mkdir -p $ET/srv
 case $ESC in
   feliz|huella_mala) NV=13.0.0; F=$ET/build/B.asar ;;
   rota) NV=13.0.1; F=$ET/build/C.asar ;;
 esac
-mkdir -p $ET/srv/v$NV && cp $F $ET/srv/v$NV/app.asar
+cp $F $ET/srv/app-$NV.asar
 SHA=$(sha256sum $F | cut -d' ' -f1); [ $ESC = huella_mala ] && SHA=$(echo -n x | sha256sum | cut -d' ' -f1)
-echo "{\"version\":\"$NV\",\"sha256\":\"$SHA\",\"size\":$(stat -c %s $F),\"notas\":\"prueba\"}" > $ET/srv/latest/version.json
+echo "{\"version\":\"$NV\",\"archivo\":\"app-$NV.asar\",\"sha256\":\"$SHA\",\"size\":$(stat -c %s $F),\"notas\":\"prueba\"}" > $ET/srv/version.json
 (cd $ET/srv && python3 -m http.server 8765 >/dev/null 2>&1 &)
 sleep 1
 export ELECTRON_DISABLE_SANDBOX=1

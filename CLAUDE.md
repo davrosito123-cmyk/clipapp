@@ -23,10 +23,11 @@ Para publicar un parche:
    Hay Electron 34 + Xvfb en el contenedor; las pruebas de punta a punta del
    actualizador están descritas en `herramientas/PRUEBAS.md`.
 4. Commit + push a `main`.
-5. `herramientas/publicar.sh "qué cambió"` → sube el tag anotado `vX.Y.Z`.
-   El workflow `.github/workflows/publicar.yml` construye `app.asar` +
-   `version.json` y crea la release "latest" (esta sesión no puede crear
-   releases por API; el workflow sí). Revisar que terminó en verde.
+5. `herramientas/publicar.sh "qué cambió"` → construye el asar y deja en la
+   rama `actualizacion` un solo commit (force) con `version.json` +
+   `app-X.Y.Z.asar`. Las ClipCut leen eso por raw.githubusercontent.com.
+   (Las sesiones de Claude no pueden crear releases ni tags: por eso el
+   canal de actualizaciones es una rama.)
 
 Nunca romper `src/actualizador.js`: si una versión nueva lo rompe, las
 ClipCut dejan de actualizarse y habría que volver a los .bat. Cualquier
@@ -35,10 +36,10 @@ cambio ahí se prueba con los 3 escenarios de `herramientas/PRUEBAS.md`.
 ## Qué NO está en el repo
 
 Los binarios (ClipCut.exe/Electron, DLLs, `resources/bin`: yt-dlp, ffmpeg,
-ffprobe, deno) no cambian con los parches. Están solo en la release fija
-`instalador` → `ClipCut_completo.zip` (descarga completa para PCs nuevas),
-que arma `.github/workflows/instalador.yml` desde la rama `instalador`
-(el zip partido en trozos de 90 MB). Esa release nunca es "latest".
+ffprobe, deno) no cambian con los parches. Están solo en la release `instalador` →
+`ClipCut_completo.zip` (descarga completa para PCs nuevas), que Diego subió
+a mano una vez. El asar de ese zip puede ser viejo: al primer arranque se
+actualiza solo.
 
 ## Reglas de Diego que siguen vigentes
 

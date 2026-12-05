@@ -2,7 +2,7 @@
 
    Como funciona (Diego no tiene que tocar nada):
    1. Al abrir ClipCut (y cada 4 horas si sigue abierta) mira en GitHub
-      si hay una version mas nueva:  releases/latest/download/version.json
+      si hay una version mas nueva: rama "actualizacion" -> version.json
    2. Si la hay, baja SOLO el app.asar nuevo (~50 MB) en segundo plano,
       junto al actual, como "app.asar.nuevo". Comprueba tamano, huella
       SHA-256 y que sea un asar valido. Si algo no cuadra, lo borra y
@@ -32,8 +32,13 @@ let fs;
 try { fs = require('original-fs'); } catch (e) { fs = require('fs'); }
 
 const REPO = 'davrosito123-cmyk/clipapp';
-const URL_VERSION = 'https://github.com/' + REPO + '/releases/latest/download/version.json';
-function urlAsar(v) { return 'https://github.com/' + REPO + '/releases/download/v' + v + '/app.asar'; }
+/* Canal de actualizaciones: la rama "actualizacion" del repo, con solo 2
+   archivos: version.json y app-X.Y.Z.asar (nombre distinto en cada version,
+   asi ninguna cache puede mezclar un asar viejo con un version.json nuevo). */
+const BASE = 'https://raw.githubusercontent.com/' + REPO + '/actualizacion/';
+const URL_VERSION = BASE + 'version.json';
+function nombreAsar(v) { return 'app-' + v + '.asar'; }
+function urlAsar(v) { return BASE + nombreAsar(v) + '?v=' + v; }
 
 const CADA_MS = 4 * 60 * 60 * 1000;
 const ESPERA_PRIMERA_MS = 8000;
@@ -194,7 +199,7 @@ async function buscarYBajar() {
       } finally { cancelarTimer(); }
     }
     if (!meta || !versionValida(meta.version) || !/^[0-9a-f]{64}$/.test(String(meta.sha256 || '')) ||
-        !(meta.size > 1000000)) { log('version.json raro, se ignora'); return; }
+        !(meta.size > 1000000) || meta.archivo !== nombreAsar(meta.version)) { log('version.json raro, se ignora'); return; }
     if (compararVersiones(meta.version, versionActual()) <= 0) { log('al dia (v' + versionActual() + ')'); return; }
     if (omitidas().includes(meta.version)) { log('v' + meta.version + ' omitida (fallo antes)'); return; }
 
